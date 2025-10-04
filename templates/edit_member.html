@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0 text-gray-800">Add New Member</h1>
+                <a href="{% url 'members' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Members
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Display Messages -->
+    {% if messages %}
+    <div class="row">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert">
+                    <span>&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Member Information</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="memberForm">
+                        {% csrf_token %}
+                        
+                        <!-- Hidden platform field that will be auto-filled -->
+                        <input type="hidden" id="platforms" name="platforms" value="">
+                        <input type="hidden" id="status" name="status" value="1">
+                        
+                        <!-- Basic Information -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="full_name" class="form-label">Full Name:</label>
+                                    <input type="text" class="form-control" id="full_name" name="full_name" 
+                                           placeholder="Enter full name" required maxlength="255"
+                                           value="{{ member.full_name }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="phone_number" class="form-label">Phone Number:</label>
+                                    <input type="text" class="form-control" id="phone_number" name="phone_number" 
+                                           placeholder="" required maxlength="20"
+                                           value="{{ member.phone_number }}">
+                                    <small class="form-text text-muted">Include country code (e.g., +1 for US)</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="email" class="form-label">Email Address:</label>
+                                    <input type="email" class="form-control" id="email" name="email" 
+                                           placeholder="Enter email address"
+                                           value="{{ member.email }}">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label for="username" class="form-label">Username:</label>
+                                    <input type="text" class="form-control" id="username" name="username" 
+                                           placeholder="Enter username"
+                                           value="{{ member.username }}"">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Groups Selection -->
+                        <div class="form-group mb-3">
+                            <label for="groups" class="form-label">Assign to Groups *</label>
+                            <select id="groups" name="groups" class="form-control select2-multiple" multiple required>
+                                {% for g in groups %}
+                                    <option value="{{ g.id }}" data-platform="{{ g.platform }}"
+                                        {% if g.id in selected_group_ids %}selected{% endif %}>
+                                        {{ g.name }} ({{ g.platform }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-text text-muted">
+                                Select groups to automatically determine the platform
+                            </small>
+                        </div>
+
+                        <!-- Auto-detected Platform Display -->
+                        <div class="form-group mb-3">
+                            <label class="form-label">Auto-detected Platform:</label>
+                            <div id="platformDisplay" class="alert alert-info">
+                                <i class="fas fa-info-circle"></i> 
+                                Platform will be automatically detected based on selected groups
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Add Member
+                            </button>
+                            <a href="{% url 'members' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Selected Groups Preview -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-list-check"></i> Selected Groups</h6>
+                </div>
+                <div class="card-body">
+                    <div id="selectedGroupsPreview">
+                        <p class="text-muted small">No groups selected yet.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platform Detection Rules -->
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-info-circle"></i> Platform Detection Rules</h6>
+                </div>
+                <div class="card-body">
+                    <div class="compatibility-rules">
+                        <div class="rule-item mb-2">
+                            <span class="badge bg-success me-2">✓</span>
+                            <small>Only WhatsApp groups → Platform: WhatsApp</small>
+                        </div>
+                        <div class="rule-item mb-2">
+                            <span class="badge bg-primary me-2">✓</span>
+                            <small>Only Telegram groups → Platform: Telegram</small>
+                        </div>
+                        <div class="rule-item">
+                            <span class="badge bg-info me-2">✓</span>
+                            <small>Mixed groups → Platform: Both</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-chart-bar"></i> Available Groups</h6>
+                </div>
+                <div class="card-body">
+                    <div class="stats-container">
+                        <div class="stat-item d-flex justify-content-between mb-2">
+                            <small>Total Groups:</small>
+                            <span class="badge bg-primary">{{ total_groups }}</span>
+                        </div>
+                        <div class="stat-item d-flex justify-content-between mb-2">
+                            <small>WhatsApp Groups:</small>
+                            <span class="badge bg-success">{{ whatsapp_groups }}</span>
+                        </div>
+                        <div class="stat-item d-flex justify-content-between">
+                            <small>Telegram Groups:</small>
+                            <span class="badge bg-info">{{ telegram_groups }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Include Select2 CSS and JS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<style>
+    .select2-container--default .select2-selection--multiple {
+        border: 1px solid #ced4da;
+        border-radius: 0.375rem;
+        min-height: 38px;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #007bff;
+        border-color: #007bff;
+        color: white;
+    }
+    .platform-badge {
+        font-size: 1.1em;
+        padding: 8px 12px;
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        // Initialize Select2
+        $('#groups').select2({
+            placeholder: "Select groups...",
+            allowClear: true,
+            width: '100%'
+        });
+
+        // Function to detect platform based on selected groups
+        function detectPlatform() {
+            const selectedOptions = $('#groups option:selected');
+            let whatsappCount = 0;
+            let telegramCount = 0;
+            
+            selectedOptions.each(function() {
+                const platform = $(this).data('platform');
+                if (platform === 'whatsapp') {
+                    whatsappCount++;
+                } else if (platform === 'telegram') {
+                    telegramCount++;
+                }
+            });
+            
+            let detectedPlatform = '';
+            let platformText = '';
+            let badgeClass = 'secondary';
+            
+            if (whatsappCount > 0 && telegramCount === 0) {
+                detectedPlatform = 'whatsapp';
+                platformText = 'WhatsApp';
+                badgeClass = 'success';
+            } else if (telegramCount > 0 && whatsappCount === 0) {
+                detectedPlatform = 'telegram';
+                platformText = 'Telegram';
+                badgeClass = 'primary';
+            } else if (whatsappCount > 0 && telegramCount > 0) {
+                detectedPlatform = 'both';
+                platformText = 'Both Platforms';
+                badgeClass = 'info';
+            } else {
+                detectedPlatform = '';
+                platformText = 'Not detected - please select groups';
+                badgeClass = 'secondary';
+            }
+            
+            // Update hidden field
+            $('#platforms').val(detectedPlatform);
+            
+            // Update display
+            const platformDisplay = $('#platformDisplay');
+            if (detectedPlatform) {
+                platformDisplay.html(`
+                    <i class="fab fa-${detectedPlatform === 'both' ? 'exchange-alt' : detectedPlatform}"></i>
+                    <strong>Platform: </strong>
+                    <span class="badge bg-${badgeClass} platform-badge">${platformText}</span>
+                    <br><small class="text-muted">Detected from ${selectedOptions.length} selected group(s)</small>
+                `);
+                platformDisplay.removeClass('alert-secondary alert-info').addClass(`alert-${badgeClass}`);
+            } else {
+                platformDisplay.html(`
+                    <i class="fas fa-info-circle"></i> 
+                    Platform will be automatically detected based on selected groups
+                `);
+                platformDisplay.removeClass('alert-success alert-primary alert-info').addClass('alert-info');
+            }
+        }
+
+        // Update selected groups preview
+        function updateSelectedGroupsPreview() {
+            const selectedOptions = $('#groups option:selected');
+            const preview = $('#selectedGroupsPreview');
+            
+            if (selectedOptions.length > 0) {
+                let html = '<div class="d-flex flex-wrap gap-1">';
+                selectedOptions.each(function() {
+                    const text = $(this).text();
+                    const platform = $(this).data('platform');
+                    
+                    let badgeClass = 'primary';
+                    if (platform === 'whatsapp') badgeClass = 'success';
+                    if (platform === 'telegram') badgeClass = 'info';
+                    
+                    html += `<span class="badge bg-${badgeClass}">${text}</span>`;
+                });
+                html += '</div>';
+                preview.html(html);
+            } else {
+                preview.html('<p class="text-muted small">No groups selected yet.</p>');
+            }
+        }
+
+        // Event handlers
+        $('#groups').change(function() {
+            detectPlatform();
+            updateSelectedGroupsPreview();
+        });
+
+        // Form submission handling
+        $('#memberForm').on('submit', function(e) {
+            const selectedGroups = $('#groups').val();
+            const fullName = $('#full_name').val().trim();
+            const phone = $('#phone_number').val().trim();
+            
+            // Validation
+            if (!fullName || !phone) {
+                e.preventDefault();
+                alert('Please fill in Full Name and Phone Number.');
+                return false;
+            }
+            
+            if (!selectedGroups || selectedGroups.length === 0) {
+                e.preventDefault();
+                alert('Please select at least one group.');
+                return false;
+            }
+            
+            const submitBtn = $(this).find('button[type="submit"]');
+            submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Adding Member...');
+        });
+
+        // Auto-close alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut(300);
+        }, 5000);
+
+        // Phone number validation
+        $('#phone_number').on('input', function() {
+            const phone = $(this).val();
+            if (phone && phone.length < 10) {
+                $(this).addClass('is-invalid');
+            } else {
+                $(this).removeClass('is-invalid');
+            }
+        });
+    });
+</script>
+{% endblock %}

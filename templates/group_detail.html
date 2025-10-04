@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0 text-gray-800">Group Details</h1>
+                <div>
+                    <a href="{% url 'groups' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Groups
+                    </a>
+                    <!-- <a href="#" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit Group
+                    </a> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Group Information -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle"></i> Group Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Group Name:</th>
+                                    <td>{{ group.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Platform:</th>
+                                    <td>
+                                        <span class="badge badge-{% if group.platform == 'whatsapp' %}success{% else %}primary{% endif %}">
+                                            <i class="fab fa-{{ group.platform }}"></i>
+                                            {{ group.get_platform_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Group Type:</th>
+                                    <td>
+                                        <span class="badge badge-info">
+                                            {{ group.get_group_type_display }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">Status:</th>
+                                    <td>
+                                        {% if group.status == '1' %}
+                                        <span class="badge badge-success">Active</span>
+                                        {% elif group.status == '0' %}
+                                        <span class="badge badge-warning">Inactive</span>
+                                        {% else %}
+                                        <span class="badge badge-danger">Deleted</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Member Count:</th>
+                                    <td>
+                                        <span class="badge badge-primary">{{ actual_member_count }}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Created Date:</th>
+                                    <td>{{ group.created_time|date:"M d, Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    
+                   
+                </div>
+            </div>
+
+              </tbody>
+                     
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+{% endblock %}

@@ -1,0 +1,240 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="h3 mb-0 text-gray-800">Edit Group</h1>
+                <div>
+                    <a href="{% url 'group_detail' group.id %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Group
+                    </a>
+                    <a href="{% url 'groups' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-list"></i> All Groups
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Display Messages -->
+    {% if messages %}
+    <div class="row">
+        <div class="col-12">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert">
+                    <span>&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Edit Group Information</h5>
+                    <p class="card-subtitle text-muted mb-0">Editing: <strong>{{ group.name }}</strong></p>
+                </div>
+                <div class="card-body">
+                    <form method="post" id="editGroupForm">
+                        {% csrf_token %}
+                        
+                        <!-- Group Name -->
+                        <div class="form-group mb-3">
+                            <label for="name" class="form-label">Group Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   placeholder="Enter group name" required maxlength="255"
+                                   value="{{ group.name }}">
+                            <small class="form-text text-muted">Enter a unique name for your group</small>
+                        </div>
+
+                        <!-- Platform Selection -->
+                        <div class="form-group mb-3">
+                            <label for="platform" class="form-label">Platform *</label>
+                            <select class="form-control" id="platform" name="platform" required>
+                                <option value="">Select Platform</option>
+                                <option value="whatsapp" {% if group.platform == 'whatsapp' %}selected{% endif %}>WhatsApp</option>
+                                <option value="telegram" {% if group.platform == 'telegram' %}selected{% endif %}>Telegram</option>
+                            </select>
+                        </div>
+
+                        <!-- Group Type -->
+                        <div class="form-group mb-3">
+                            <label for="group_type" class="form-label">Group Type *</label>
+                            <select class="form-control" id="group_type" name="group_type" required>
+                                <option value="">Select Group Type</option>
+                                <option value="group" {% if group.group_type == 'group' %}selected{% endif %}>Group</option>
+                                <option value="channel" {% if group.group_type == 'channel' %}selected{% endif %}>Channel</option>
+                                <option value="broadcast" {% if group.group_type == 'broadcast' %}selected{% endif %}>Broadcast</option>
+                            </select>
+                        </div>
+
+
+
+                        <!-- Read-only fields for information -->
+                        <div class="form-group mb-3">
+                            <label class="form-label">Additional Information</label>
+                            <div class="bg-light p-3 rounded">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">Created Date:</small>
+                                        <p class="mb-2">{{ group.created_time|date:"M d, Y H:i" }}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted">Current Member Count:</small>
+                                        <p class="mb-2">
+                                            <span class="badge bg-primary">{{ group.member_count }}</span> members
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Update Group
+                            </button>
+                            <a href="{% url 'groups' %}" class="btn btn-secondary">Cancel</a>
+                            
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <!-- Group Summary -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-chart-bar"></i> Group Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="group-summary">
+                        <div class="summary-item mb-2">
+                            <small class="text-muted">Current Platform:</small>
+                            <div>
+                                {% if group.platform == 'whatsapp' %}
+                                <span class="badge bg-success">
+                                    <i class="fab fa-whatsapp"></i> WhatsApp
+                                </span>
+                                {% else %}
+                                <span class="badge bg-primary">
+                                    <i class="fab fa-telegram"></i> Telegram
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="summary-item mb-2">
+                            <small class="text-muted">Current Type:</small>
+                            <div>
+                                <span class="badge bg-info">{{ group.get_group_type_display }}</span>
+                            </div>
+                        </div>
+                        <div class="summary-item mb-2">
+                            <small class="text-muted">Current Status:</small>
+                            <div>
+                                {% if group.status == '1' %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-warning">Inactive</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="summary-item">
+                            <small class="text-muted">Member Count:</small>
+                            <div>
+                                <span class="badge bg-primary">{{ group.member_count }}</span> members
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Platform Compatibility -->
+            <div class="card mb-3">
+                <div class="card-header">
+                    <h6 class="card-title mb-0"><i class="fas fa-info-circle"></i> Platform Guide</h6>
+                </div>
+                <div class="card-body">
+                    <div class="compatibility-info">
+                        <div class="info-item mb-2">
+                            <h6><i class="fab fa-whatsapp text-success"></i> WhatsApp</h6>
+                            <p class="small mb-2">Supports: Groups, Broadcasts</p>
+                        </div>
+                        <div class="info-item">
+                            <h6><i class="fab fa-telegram text-primary"></i> Telegram</h6>
+                            <p class="small mb-0">Supports: Groups, Channels</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    $(document).ready(function() {
+        // Platform-specific group type restrictions
+        $('#platform').change(function() {
+            const platform = $(this).val();
+            const groupTypeSelect = $('#group_type');
+            
+            if (platform === 'whatsapp') {
+                groupTypeSelect.html(`
+                    <option value="">Select Group Type</option>
+                    <option value="group" {% if group.group_type == 'group' %}selected{% endif %}>Group</option>
+                    <option value="broadcast" {% if group.group_type == 'broadcast' %}selected{% endif %}>Broadcast</option>
+                `);
+            } else if (platform === 'telegram') {
+                groupTypeSelect.html(`
+                    <option value="">Select Group Type</option>
+                    <option value="group" {% if group.group_type == 'group' %}selected{% endif %}>Group</option>
+                    <option value="channel" {% if group.group_type == 'channel' %}selected{% endif %}>Channel</option>
+                `);
+            } else {
+                groupTypeSelect.html('<option value="">Select Group Type</option>');
+            }
+        });
+
+        // Form submission handling
+        $('#editGroupForm').on('submit', function() {
+            const submitBtn = $(this).find('button[type="submit"]');
+            submitBtn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Updating...');
+        });
+
+        // Real-time validation
+        $('#name').on('input', function() {
+            const name = $(this).val();
+            if (name.length < 3) {
+                $(this).addClass('is-invalid');
+                $('#nameError').remove();
+                $(this).after('<div id="nameError" class="text-danger small">Group name must be at least 3 characters</div>');
+            } else {
+                $(this).removeClass('is-invalid');
+                $('#nameError').remove();
+            }
+        });
+
+        // Auto-close alerts after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut(300);
+        }, 5000);
+
+        // Initialize platform restrictions on page load
+        $('#platform').trigger('change');
+    });
+</script>
+{% endblock %}

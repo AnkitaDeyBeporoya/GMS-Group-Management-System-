@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Member Details</h2>
+    <div class="card">
+        <div class="card-body">
+            <p><strong>ID:</strong> {{ member.id }}</p>
+            <p><strong>Full Name:</strong> {{ member.full_name }}</p>
+            <p><strong>Username:</strong> {{ member.username }}</p>
+            <p><strong>Email:</strong> {{ member.email }}</p>
+            <p><strong>Phone:</strong> {{ member.phone_number }}</p>
+            <p><strong>Platforms:</strong> {{ member.platforms }}</p>
+            <p><strong>Groups:</strong>
+                {% for group in member.groups.all %}
+                    <span class="badge badge-primary">{{ group.name }}</span>
+                {% empty %}
+                    None
+                {% endfor %}
+            </p>
+
+        </div>
+        <div class="card-footer">
+            <a href="{% url 'members' %}" class="btn btn-secondary">Back to Members</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

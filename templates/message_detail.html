@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Message Details</h2>
+    <div class="card">
+        <div class="card-body">
+            <p><strong>ID:</strong> {{ message.id }}</p>
+            <p><strong>Message:</strong> {{ message.text_body }}</p>
+            <p><strong>Sender:</strong> {{ message.sender.full_name }} ({{ message.sender.username }})</p>
+            <p><strong>Group:</strong> {{ message.group.name }} ({{ message.group.platform }})</p>
+            <p><strong>Has Media:</strong> {% if message.has_media %}Yes{% else %}No{% endif %}</p>
+            {% if message.media_url %}
+                <p><strong>Media URL:</strong> 
+                    <a href="{{ message.media_url }}" target="_blank">{{ message.media_url }}</a>
+                </p>
+            {% endif %}
+
+{% if message.media_file %}
+    <p><strong>Media File:</strong></p>
+    <div class="mb-3">
+        {% with file_url=message.media_file.url|lower %}
+            {% if '.jpg' in file_url or '.jpeg' in file_url or '.png' in file_url or '.gif' in file_url %}
+                <!-- Image Preview -->
+                <img src="{{ message.media_file.url }}" alt="Media File" class="img-fluid rounded shadow" style="max-height:300px;">
+            
+            {% elif '.mp4' in file_url or '.webm' in file_url or '.ogg' in file_url or '.avi' in file_url %}
+                <!-- Video Preview -->
+                <video controls class="w-100" style="max-height:400px;">
+                    <source src="{{ message.media_file.url }}" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+
+            {% elif '.mp3' in file_url or '.wav' in file_url or '.m4a' in file_url %}
+                <!-- Audio Preview -->
+                <audio controls class="w-100">
+                    <source src="{{ message.media_file.url }}">
+                    Your browser does not support the audio element.
+                </audio>
+
+            {% else %}
+                <!-- Other Files -->
+                <a href="{{ message.media_file.url }}" target="_blank" class="btn btn-info">
+                    Download File ({{ message.media_file.name }})
+                </a>
+            {% endif %}
+        {% endwith %}
+    </div>
+{% endif %}
+
+            <p><strong>Added Time:</strong> {{ message.added_time|date:"M d, Y H:i" }}</p>
+        </div>
+    </div>
+    <a href="{% url 'message_list' %}" class="btn btn-secondary mt-3">Back to Messages</a>
+</div>
+{% endblock %}
+

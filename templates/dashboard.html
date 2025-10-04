@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="row mb-4">
+    <div class="col-12">
+      <h1 class="h3 mb-0 text-gray-800">Dashboard Overview</h1>
+    </div>
+  </div>
+
+  <!-- Four Main Cards -->
+  <div class="row">
+    <!-- Groups Card -->
+    <div class="col-lg-3 col-6">
+      <a href="{% url 'groups' %}" class="card-link" style="text-decoration: none;">
+
+      <div class="card stat-card bg-primary text-white">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <h2>{{ total_groups }}</h2>
+              <p>Total Groups</p>
+            </div>
+            <div class="col-4 text-right">
+              <i class="fas fa-users fa-3x opacity-50"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <!-- <small>
+              <i class="fab fa-whatsapp"></i> {{ whatsapp_groups }} WhatsApp • 
+              <i class="fab fa-telegram"></i> {{ telegram_groups }} Telegram
+            </small> -->
+          </div>
+        </div>
+      </div>
+      </a>
+
+    </div>
+
+    <!-- Members Card -->
+    <div class="col-lg-3 col-6">
+      <a href="{% url 'members' %}" class="card-link" style="text-decoration: none;">
+
+      <div class="card stat-card bg-success text-white">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <h2>{{ total_members }}</h2>
+              <p>Total Members</p>
+            </div>
+            <div class="col-4 text-right">
+              <i class="fas fa-user-friends fa-3x opacity-50"></i>
+            </div>
+          </div>
+          <!-- <div class="mt-2">
+            <small>{{ active_members }} active • {{ both_platform_members }} both platforms</small>
+          </div> -->
+        </div>
+      </div>
+      </a>
+    </div>
+
+    <!-- Group Memberships Card -->
+    <div class="col-lg-3 col-6">
+      <a href="{% url 'group_memberships' %}" class="card-link" style="text-decoration: none;">
+      <div class="card stat-card bg-info text-white">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <h2>{{ total_memberships }}</h2>
+              <p>Group Memberships</p>
+            </div>
+            <div class="col-4 text-right">
+              <i class="fas fa-link fa-3x opacity-50"></i>
+            </div>
+          </div>
+          <!-- <div class="mt-2">
+            <small>Active member-group relationships</small>
+          </div> -->
+        </div>
+      </div>
+      </a>
+    </div>
+
+    <!-- Messages Card -->
+    <div class="col-lg-3 col-6">
+      <a href="{% url 'message_list' %}" class="card-link" style="text-decoration: none;">
+      <div class="card stat-card bg-warning text-white">
+        <div class="card-body">
+          <div class="row">
+            <div class="col-8">
+              <h2>{{ total_messages }}</h2>
+              <p>Total Messages</p>
+            </div>
+            <div class="col-4 text-right">
+              <i class="fas fa-envelope fa-3x opacity-50"></i>
+            </div>
+          </div>
+          <!-- <div class="mt-2">
+            <small>All sent messages</small>
+          </div> -->
+        </div>
+      </div>
+    </div>
+  </div>
+  </a>
+</div>
+
+<style>
+.stat-card {
+  border-radius: 15px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  transition: transform 0.2s;
+  margin-bottom: 20px;
+}
+.stat-card:hover {
+  transform: translateY(-5px);
+}
+</style>
+{% endblock %}

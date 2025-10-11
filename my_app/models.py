@@ -41,7 +41,7 @@ class group(models.Model):
         default='1'
     )
     created_time = models.DateTimeField(auto_now_add=True)
-    member_count = models.IntegerField(default=0)
+    # member_count = models.IntegerField(default=0)
     
    
 

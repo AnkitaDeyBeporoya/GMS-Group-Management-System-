@@ -1,6 +1,6 @@
 from django.urls import path, include
 from . import views
-from .api import group_count, group_list
+from .api import group_count, group_list, admin_login, admin_logout, group_create
 
 urlpatterns = [
     path('', views.welcome, name='welcome'),
@@ -38,7 +38,9 @@ urlpatterns = [
     path('add-member/', views.add_members, name='add_member'),
     path('logout/', views.admin_logout, name='logout'),
 
-
+    path('api/auth/login/', admin_login, name='admin_login'),
+    path('api/group/create/', group_create, name='group_create'),
+    path('api/auth/logout/', admin_logout, name='admin_logout'),
     path('api/group/count/', group_count, name='group_count'),
     path('api/group/', group_list, name='group_list'),
 
